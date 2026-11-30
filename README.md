@@ -24,6 +24,12 @@ CampusStore is a mobile campus-essentials browsing app built with Expo, Expo Rou
 - Updated `src/app/(tabs)/index.tsx` to navigate via `useRouter()` (`router.push({ pathname: '/category/[id]', params: { id: category.id } })`) instead of `Alert.alert`.
 - **Navigation flow:** Root `Stack` (`src/app/_layout.tsx`) -> `(tabs)` (`Home` / `Explore` tabs) -> tapping a `CategoryCard` on `Home` pushes `/category/[id]` onto the root `Stack` (hiding the bottom tab bar and showing the Stack header with Back) -> tapping Back pops back to `Home`.
 
+## Assignment 4 changes
+
+- Added `src/data/products.ts` exporting the `Product` type and 12 original campus products (2 per category across all 6 categories in `src/data/categories.ts`), including long product titles to exercise `numberOfLines={2}`.
+- Created `src/components/ProductCard.tsx` displaying each product's `Image`, 2-line truncated `Text` name, `quantity`, `₹${product.price}`, and an accessible `ADD` `Pressable`.
+- Extended `src/app/category/[id].tsx` to filter `products` by `categoryId === id`, display the category name and product count, render `ProductCard` items in a `ScrollView` with `categoryProducts.map`, trigger `Alert.alert(product.name, 'Cart is coming soon')` on `ADD`, and preserve the **Category not found** fallback for unknown IDs.
+
 ## Run locally
 
 ```bash

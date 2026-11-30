@@ -1,35 +1,58 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProductCard } from '@/components/ProductCard';
 import { categories } from '@/data/categories';
+import { Product, products } from '@/data/products';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  function handleAddProduct(product: Product) {
+    Alert.alert(product.name, 'Cart is coming soon');
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       {category ? (
-        <View style={styles.container}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+        >
           <View style={styles.bannerCard}>
             <Image source={{ uri: category.image }} style={styles.bannerImage} />
             <View style={styles.bannerContent}>
               <Text style={styles.categoryLabel}>CampusStore Department</Text>
               <Text style={styles.categoryName}>{category.name}</Text>
+              <Text style={styles.productCount}>
+                {categoryProducts.length}{' '}
+                {categoryProducts.length === 1 ? 'product' : 'products'}
+              </Text>
             </View>
           </View>
 
-          <View style={styles.noticeCard}>
-            <Text style={styles.noticeHeading}>Products Coming Next</Text>
-            <Text style={styles.noticeBody}>
-              Items stocked under {category.name} at North Block Campus will appear here in the next update.
-            </Text>
-          </View>
-        </View>
+          {categoryProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAdd={handleAddProduct}
+            />
+          ))}
+        </ScrollView>
       ) : (
         <View style={styles.container}>
           <View style={styles.notFoundCard}>
@@ -66,6 +89,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F6F4EE',
   },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 28,
+  },
   container: {
     flex: 1,
     paddingHorizontal: 16,
@@ -77,16 +108,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 14,
     overflow: 'hidden',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   bannerImage: {
     width: '100%',
-    height: 180,
+    height: 160,
     resizeMode: 'cover',
     backgroundColor: '#EAE6DC',
   },
   bannerContent: {
-    padding: 18,
+    padding: 16,
   },
   categoryLabel: {
     fontSize: 12,
@@ -99,23 +130,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#14213D',
   },
-  noticeCard: {
-    backgroundColor: '#EFECE3',
-    borderColor: '#DDD6C7',
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 18,
-  },
-  noticeHeading: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#1B3B6F',
-    marginBottom: 6,
-  },
-  noticeBody: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#334155',
+  productCount: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#475569',
+    marginTop: 4,
   },
   notFoundCard: {
     backgroundColor: '#FFFFFF',
