@@ -1,6 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,14 +14,15 @@ import { CategoryCard } from '@/components/CategoryCard';
 import { categories, Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
 
   function handleCategoryPress(category: Category) {
-    Alert.alert(
-      category.name,
-      `Viewing ${category.name} essentials will be available in the next update.`
-    );
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: category.id },
+    });
   }
 
   return (

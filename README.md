@@ -16,6 +16,14 @@ CampusStore is a mobile campus-essentials browsing app built with Expo, Expo Rou
 - Created `src/components/CategoryCard.tsx` using `Pressable`, `Image`, `Text`, typed props, and accessibility attributes (`accessibilityRole="button"` and `accessibilityLabel`).
 - Extended `src/app/(tabs)/index.tsx` with controlled `searchQuery` state, a conditional `Clear` button, a conditional `Searching for: <trimmed query>` status line (without filtering data), and a 2-column `flexWrap: 'wrap'` grid rendering `CategoryCard` items that trigger `Alert.alert` on press.
 
+## Assignment 3 changes
+
+- Updated `src/app/_layout.tsx` so the root `Stack` wraps `(tabs)` (`headerShown: false`) and registers `category/[id]` with a Stack header.
+- Kept `src/app/(tabs)/_layout.tsx` unchanged with the **Home** and **Explore** tabs visible only on tab screens.
+- Created `src/app/category/[id].tsx` using `useLocalSearchParams<{ id: string }>()`, `categories.find(...)`, `<Stack.Screen options={{ title: category?.name ?? 'Category' }} />`, `SafeAreaView`, a category view ("Products Coming Next"), and a safe "Category not found" fallback screen for unknown IDs such as `/category/999`.
+- Updated `src/app/(tabs)/index.tsx` to navigate via `useRouter()` (`router.push({ pathname: '/category/[id]', params: { id: category.id } })`) instead of `Alert.alert`.
+- **Navigation flow:** Root `Stack` (`src/app/_layout.tsx`) -> `(tabs)` (`Home` / `Explore` tabs) -> tapping a `CategoryCard` on `Home` pushes `/category/[id]` onto the root `Stack` (hiding the bottom tab bar and showing the Stack header with Back) -> tapping Back pops back to `Home`.
+
 ## Run locally
 
 ```bash
