@@ -11,12 +11,14 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
   return (
     <View style={styles.card}>
       <Image source={{ uri: product.image }} style={styles.image} />
-      <View style={styles.details}>
-        <Text style={styles.name} numberOfLines={2}>
-          {product.name}
-        </Text>
-        <Text style={styles.quantity}>{product.quantity}</Text>
-        <View style={styles.bottomRow}>
+      <View style={styles.body}>
+        <View>
+          <Text style={styles.name} numberOfLines={2}>
+            {product.name}
+          </Text>
+          <Text style={styles.quantity}>{product.quantity}</Text>
+        </View>
+        <View style={styles.footer}>
           <Text style={styles.price}>{`₹${product.price}`}</Text>
           <Pressable
             style={({ pressed }) => [
@@ -37,54 +39,54 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
+    flex: 1,
+    maxWidth: '48.5%',
     backgroundColor: '#FFFFFF',
     borderColor: '#E2DDD2',
     borderWidth: 1,
     borderRadius: 14,
-    padding: 12,
-    marginBottom: 12,
-    alignItems: 'center',
+    overflow: 'hidden',
   },
   image: {
-    width: 92,
-    height: 92,
-    borderRadius: 10,
+    width: '100%',
+    height: 116,
     resizeMode: 'cover',
     backgroundColor: '#EAE6DC',
   },
-  details: {
+  body: {
     flex: 1,
-    paddingLeft: 12,
+    padding: 10,
     justifyContent: 'space-between',
   },
   name: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
-    lineHeight: 20,
+    lineHeight: 19,
     color: '#14213D',
   },
   quantity: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#475569',
     marginTop: 4,
   },
-  bottomRow: {
+  footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 10,
   },
   price: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: '#14213D',
+    flexShrink: 1,
+    marginRight: 6,
   },
   addButton: {
     backgroundColor: '#1B3B6F',
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -92,7 +94,7 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   addButtonText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     color: '#FFFFFF',
   },

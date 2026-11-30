@@ -35,4 +35,9 @@ export const categories: Category[] = [
     name: 'Varsity Apparel',
     image: 'https://images.unsplash.com/photo-1620799140188-3b2a02fd9a77?auto=format&fit=crop&w=600&q=80',
   },
+  {
+    id: '7',
+    name: 'Lab Essentials',
+    image: 'https://images.unsplash.com/photo-1602052577122-f73b9710adba?auto=format&fit=crop&w=600&q=80',
+  },
 ];

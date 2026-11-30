@@ -1,9 +1,9 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Alert,
+  FlatList,
   Image,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -18,47 +18,19 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
 
-  function handleAddProduct(product: Product) {
-    Alert.alert(product.name, 'Cart is coming soon');
-  }
-
-  return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
-      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-
-      {category ? (
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-        >
-          <View style={styles.bannerCard}>
-            <Image source={{ uri: category.image }} style={styles.bannerImage} />
-            <View style={styles.bannerContent}>
-              <Text style={styles.categoryLabel}>CampusStore Department</Text>
-              <Text style={styles.categoryName}>{category.name}</Text>
-              <Text style={styles.productCount}>
-                {categoryProducts.length}{' '}
-                {categoryProducts.length === 1 ? 'product' : 'products'}
-              </Text>
-            </View>
-          </View>
-
-          {categoryProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAdd={handleAddProduct}
-            />
-          ))}
-        </ScrollView>
-      ) : (
-        <View style={styles.container}>
+  if (!category) {
+    return (
+      <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
+        <Stack.Screen options={{ title: 'Category' }} />
+        <View style={styles.notFoundContainer}>
           <View style={styles.notFoundCard}>
+            <View style={styles.notFoundBadge}>
+              <Text style={styles.notFoundBadgeText}>Unknown Category</Text>
+            </View>
             <Text style={styles.notFoundHeading}>Category not found</Text>
             <Text style={styles.notFoundBody}>
-              We could not find a campus category matching this link. Head back to Home to pick an available department.
+              No campus department matches this route. Return to Home to select an available CampusStore category.
             </Text>
             <Pressable
               style={({ pressed }) => [
@@ -79,7 +51,48 @@ export default function CategoryScreen() {
             </Pressable>
           </View>
         </View>
-      )}
+      </SafeAreaView>
+    );
+  }
+
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  function handleAdd(product: Product) {
+    Alert.alert(product.name, 'Cart is coming soon');
+  }
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['bottom', 'left', 'right']}>
+      <Stack.Screen options={{ title: category.name }} />
+      <FlatList
+        data={categoryProducts}
+        renderItem={({ item }) => <ProductCard product={item} onAdd={handleAdd} />}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.columnWrapper}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.bannerCard}>
+            <Image source={{ uri: category.image }} style={styles.bannerImage} />
+            <View style={styles.bannerContent}>
+              <Text style={styles.categoryLabel}>CampusStore Department</Text>
+              <Text style={styles.categoryName}>{category.name}</Text>
+              <Text style={styles.productCount}>
+                {categoryProducts.length}{' '}
+                {categoryProducts.length === 1 ? 'product' : 'products'}
+              </Text>
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyHeading}>No products right now</Text>
+            <Text style={styles.emptyBody}>
+              This category has no items stocked at the moment. Check back soon as North Block shelves are updated.
+            </Text>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -89,18 +102,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F6F4EE',
   },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
+  listContent: {
     paddingHorizontal: 16,
     paddingTop: 16,
     paddingBottom: 28,
+    flexGrow: 1,
   },
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+  columnWrapper: {
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 12,
   },
   bannerCard: {
     backgroundColor: '#FFFFFF',
@@ -112,7 +123,7 @@ const styles = StyleSheet.create({
   },
   bannerImage: {
     width: '100%',
-    height: 160,
+    height: 150,
     resizeMode: 'cover',
     backgroundColor: '#EAE6DC',
   },
@@ -136,12 +147,51 @@ const styles = StyleSheet.create({
     color: '#475569',
     marginTop: 4,
   },
+  emptyCard: {
+    backgroundColor: '#EFECE3',
+    borderColor: '#DDD6C7',
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 20,
+    alignItems: 'center',
+  },
+  emptyHeading: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1B3B6F',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  emptyBody: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#334155',
+    textAlign: 'center',
+  },
+  notFoundContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+  },
   notFoundCard: {
     backgroundColor: '#FFFFFF',
     borderColor: '#E2DDD2',
     borderWidth: 1,
-    borderRadius: 14,
-    padding: 20,
+    borderRadius: 16,
+    padding: 22,
+  },
+  notFoundBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FEE2E2',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginBottom: 12,
+  },
+  notFoundBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#991B1B',
   },
   notFoundHeading: {
     fontSize: 22,
@@ -153,7 +203,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: '#475569',
-    marginBottom: 16,
+    marginBottom: 18,
   },
   backButton: {
     backgroundColor: '#1B3B6F',

@@ -1,36 +1,94 @@
 # CampusStore (`campusstore-mobile`)
 
-CampusStore is a mobile campus-essentials browsing app built with Expo, Expo Router, React Native, and TypeScript. It helps students find everyday study supplies, lab gear, snacks, and campus essentials stocked on campus.
+CampusStore is a mobile campus-essentials browsing app built with Expo, Expo Router, React Native, and TypeScript. It helps students at North Block Campus browse study supplies, snacks, study gear, bottles, room essentials, varsity apparel, and lab essentials using local typed mock data.
 
-## Assignment 1 changes
+## Navigation Flow
 
-- Scaffolded the `campusstore-mobile` Expo + TypeScript project using the default Expo Router `src/app/` structure.
-- Configured `src/app/_layout.tsx` with a root `Stack` and `src/app/(tabs)/_layout.tsx` with `Home` and `Explore` tabs.
-- Built the static CampusStore Home screen in `src/app/(tabs)/index.tsx` using `SafeAreaView`, a flex row header (`CampusStore`, tagline, and `North Block Campus` badge), an uncontrolled search `TextInput`, and a scrollable `ScrollView` containing the `Shop by Category` section and introductory store info.
-- Updated `src/app/(tabs)/explore.tsx` to a clean CampusStore Explore screen.
-- Removed unused template demo screens, components, hooks, CSS files, and demo images.
+```text
+Root Stack (src/app/_layout.tsx)
+├── (tabs) [headerShown: false]  ──▶ Tabs Navigator (src/app/(tabs)/_layout.tsx)
+│   ├── Home tab (src/app/(tabs)/index.tsx)
+│   └── Explore tab (src/app/(tabs)/explore.tsx)
+└── category/[id] (src/app/category/[id].tsx) [Stack header + Back button]
+```
 
-## Assignment 2 changes
+- **Home tab (`/`):** Displays the CampusStore header, controlled search bar (`Clear` button and `Searching for: <query>` preview), 2-column category grid (`CategoryCard`), and campus pickup info. Tapping any category pushes `/category/[id]` onto the root `Stack`.
+- **Category screen (`/category/[id]`):** Opens inside the root `Stack` (hiding the bottom tab bar and showing a native Stack header with **Back**). Uses an early return for unknown IDs (`Category not found`) and renders a 2-column `FlatList` of `ProductCard` items with `ListHeaderComponent` and `ListEmptyComponent` for valid categories.
+- **Explore tab (`/explore`):** Clean CampusStore Explore screen accessible from the bottom tab bar.
 
-- Added `src/data/categories.ts` exporting the `Category` type and 6 campus-themed categories (`Stationery`, `Snacks`, `Study Gear`, `Bottles`, `Room Essentials`, and `Varsity Apparel`) with remote image URLs.
-- Created `src/components/CategoryCard.tsx` using `Pressable`, `Image`, `Text`, typed props, and accessibility attributes (`accessibilityRole="button"` and `accessibilityLabel`).
-- Extended `src/app/(tabs)/index.tsx` with controlled `searchQuery` state, a conditional `Clear` button, a conditional `Searching for: <trimmed query>` status line (without filtering data), and a 2-column `flexWrap: 'wrap'` grid rendering `CategoryCard` items that trigger `Alert.alert` on press.
+## Source Folder Structure
 
-## Assignment 3 changes
+```text
+src/
+├── app/
+│   ├── _layout.tsx
+│   ├── (tabs)/
+│   │   ├── _layout.tsx
+│   │   ├── index.tsx
+│   │   └── explore.tsx
+│   └── category/
+│       └── [id].tsx
+├── components/
+│   ├── CategoryCard.tsx
+│   └── ProductCard.tsx
+└── data/
+    ├── categories.ts
+    └── products.ts
+```
 
-- Updated `src/app/_layout.tsx` so the root `Stack` wraps `(tabs)` (`headerShown: false`) and registers `category/[id]` with a Stack header.
-- Kept `src/app/(tabs)/_layout.tsx` unchanged with the **Home** and **Explore** tabs visible only on tab screens.
-- Created `src/app/category/[id].tsx` using `useLocalSearchParams<{ id: string }>()`, `categories.find(...)`, `<Stack.Screen options={{ title: category?.name ?? 'Category' }} />`, `SafeAreaView`, a category view ("Products Coming Next"), and a safe "Category not found" fallback screen for unknown IDs such as `/category/999`.
-- Updated `src/app/(tabs)/index.tsx` to navigate via `useRouter()` (`router.push({ pathname: '/category/[id]', params: { id: category.id } })`) instead of `Alert.alert`.
-- **Navigation flow:** Root `Stack` (`src/app/_layout.tsx`) -> `(tabs)` (`Home` / `Explore` tabs) -> tapping a `CategoryCard` on `Home` pushes `/category/[id]` onto the root `Stack` (hiding the bottom tab bar and showing the Stack header with Back) -> tapping Back pops back to `Home`.
+## TypeScript Models
 
-## Assignment 4 changes
+Defined in `src/data/categories.ts` and `src/data/products.ts`:
 
-- Added `src/data/products.ts` exporting the `Product` type and 12 original campus products (2 per category across all 6 categories in `src/data/categories.ts`), including long product titles to exercise `numberOfLines={2}`.
-- Created `src/components/ProductCard.tsx` displaying each product's `Image`, 2-line truncated `Text` name, `quantity`, `₹${product.price}`, and an accessible `ADD` `Pressable`.
-- Extended `src/app/category/[id].tsx` to filter `products` by `categoryId === id`, display the category name and product count, render `ProductCard` items in a `ScrollView` with `categoryProducts.map`, trigger `Alert.alert(product.name, 'Cart is coming soon')` on `ADD`, and preserve the **Category not found** fallback for unknown IDs.
+```ts
+export type Category = {
+  id: string;
+  name: string;
+  image: string;
+};
 
-## Run locally
+export type Product = {
+  id: string;
+  categoryId: string;
+  name: string;
+  price: number;
+  quantity: string;
+  image: string;
+};
+```
+
+## Test Scenarios
+
+| Scenario | Steps | Expected Result |
+| --- | --- | --- |
+| Valid categories | Tap `Stationery` (`1`), `Snacks` (`2`), `Study Gear` (`3`), `Bottles` (`4`), `Room Essentials` (`5`), or `Varsity Apparel` (`6`) on Home. | Opens `/category/[id]` in the root `Stack` (tabs hidden), sets header title to the category name, shows `2 products` in `ListHeaderComponent`, and renders 2-column `ProductCard` items with `numberOfLines={2}` and consistent image heights. |
+| Empty category | Tap `Lab Essentials` (`7`) on Home. | Opens `/category/7`, header title shows `Lab Essentials`, `ListHeaderComponent` displays `0 products`, and `ListEmptyComponent` renders the friendly `No products right now` card. |
+| Invalid ID | Open `/category/999` via web URL or deep link. | Early return triggers before `FlatList`; header title falls back to `Category`; renders the distinct `Unknown Category` / `Category not found` view with a **Back to Home** button without crashing. |
+| ADD alert | Tap `ADD` on any `ProductCard`. | Opens `Alert.alert` with the exact `product.name` as the title and `'Cart is coming soon'` as the message; no cart state is modified. |
+| Search preview | Type `  notebooks  ` in the Home search bar, then tap `Clear`. | Shows `Clear` button while nonempty, displays `Searching for: notebooks` for trimmed nonempty input (without filtering categories), and resets input + hides both when `Clear` is tapped. |
+| Back navigation | Tap the header **Back** button from `/category/[id]`, or switch between **Home** and **Explore** tabs. | **Back** pops to the **Home** tab with the bottom tab bar visible; switching tabs navigates cleanly between `Home` and `Explore`. |
+
+## Screenshots
+
+Place app screenshots at the paths below:
+
+- `images/screenshot-1.png` — Home screen with search and 2-column category grid
+- `images/screenshot-2.png` — Category screen showing 2-column `FlatList` products
+
+```markdown
+![CampusStore Home](images/screenshot-1.png)
+![CampusStore Category FlatList](images/screenshot-2.png)
+```
+
+## Milestones Completed
+
+- **Assignment 1:** Static CampusStore Home (`SafeAreaView`, header row, uncontrolled `TextInput`, `ScrollView`) and Explore tab.
+- **Assignment 2:** Controlled search state (`Clear` + `Searching for:`), `Category` mock data, and 2-column `CategoryCard` grid with `Alert`.
+- **Assignment 3:** Root `Stack` + `(tabs)` navigation and dynamic `src/app/category/[id].tsx` route with invalid-ID fallback.
+- **Assignment 4:** `Product` mock dataset (12 items across 6 categories), `ProductCard`, and filtered category product list.
+- **Assignment 5:** Two-column `FlatList` (`ListHeaderComponent`, `ListEmptyComponent`), empty `Lab Essentials` category (`id: '7'`), early-return unknown ID view, two-column `ProductCard` sizing, small-screen polish, and updated documentation.
+
+## Run Locally
 
 ```bash
 npm install

@@ -127,10 +127,10 @@ const styles = StyleSheet.create({
   },
   brandBlock: {
     flex: 1,
-    paddingRight: 12,
+    paddingRight: 8,
   },
   appName: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
     color: '#14213D',
   },
@@ -144,11 +144,11 @@ const styles = StyleSheet.create({
     borderColor: '#C5D5EA',
     borderWidth: 1,
     borderRadius: 16,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 6,
   },
   locationText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
     color: '#1B3B6F',
   },
