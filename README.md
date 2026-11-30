@@ -10,6 +10,12 @@ CampusStore is a mobile campus-essentials browsing app built with Expo, Expo Rou
 - Updated `src/app/(tabs)/explore.tsx` to a clean CampusStore Explore screen.
 - Removed unused template demo screens, components, hooks, CSS files, and demo images.
 
+## Assignment 2 changes
+
+- Added `src/data/categories.ts` exporting the `Category` type and 6 campus-themed categories (`Stationery`, `Snacks`, `Study Gear`, `Bottles`, `Room Essentials`, and `Varsity Apparel`) with remote image URLs.
+- Created `src/components/CategoryCard.tsx` using `Pressable`, `Image`, `Text`, typed props, and accessibility attributes (`accessibilityRole="button"` and `accessibilityLabel`).
+- Extended `src/app/(tabs)/index.tsx` with controlled `searchQuery` state, a conditional `Clear` button, a conditional `Searching for: <trimmed query>` status line (without filtering data), and a 2-column `flexWrap: 'wrap'` grid rendering `CategoryCard` items that trigger `Alert.alert` on press.
+
 ## Run locally
 
 ```bash

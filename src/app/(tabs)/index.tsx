@@ -1,7 +1,29 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CategoryCard } from '@/components/CategoryCard';
+import { categories, Category } from '@/data/categories';
+
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+
+  function handleCategoryPress(category: Category) {
+    Alert.alert(
+      category.name,
+      `Viewing ${category.name} essentials will be available in the next update.`
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
       <View style={styles.header}>
@@ -15,11 +37,31 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search notebooks, snacks, bottles..."
-          placeholderTextColor="#64748B"
-        />
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search notebooks, snacks, bottles..."
+            placeholderTextColor="#64748B"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <Pressable
+              style={({ pressed }) => [
+                styles.clearButton,
+                pressed && styles.clearButtonPressed,
+              ]}
+              onPress={() => setSearchQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search query"
+            >
+              <Text style={styles.clearButtonText}>Clear</Text>
+            </Pressable>
+          )}
+        </View>
+        {trimmedQuery.length > 0 && (
+          <Text style={styles.searchingText}>Searching for: {trimmedQuery}</Text>
+        )}
       </View>
 
       <ScrollView
@@ -30,8 +72,18 @@ export default function HomeScreen() {
 
         <View style={styles.introCard}>
           <Text style={styles.introText}>
-            Browse study stationery, lab gear, insulated bottles, and campus snacks stocked right at North Block. Category cards will appear here soon so you can jump straight to the essentials you need between lectures.
+            Browse study stationery, lab gear, insulated bottles, and campus snacks stocked right at North Block. Tap any category below to preview what is stocked for your next lecture or study session.
           </Text>
+        </View>
+
+        <View style={styles.categoryGrid}>
+          {categories.map((category) => (
+            <CategoryCard
+              key={category.id}
+              category={category}
+              onPress={handleCategoryPress}
+            />
+          ))}
         </View>
 
         <View style={styles.infoCard}>
@@ -103,7 +155,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
   },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   searchInput: {
+    flex: 1,
     backgroundColor: '#FFFFFF',
     borderColor: '#CBD5E1',
     borderWidth: 1,
@@ -112,6 +169,29 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 15,
     color: '#14213D',
+  },
+  clearButton: {
+    backgroundColor: '#1B3B6F',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginLeft: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clearButtonPressed: {
+    opacity: 0.85,
+  },
+  clearButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  searchingText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#1B3B6F',
+    marginTop: 8,
   },
   scrollView: {
     flex: 1,
@@ -139,6 +219,12 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 23,
     color: '#1E293B',
+  },
+  categoryGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginBottom: 4,
   },
   infoCard: {
     backgroundColor: '#EFECE3',
